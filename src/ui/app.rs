@@ -3,7 +3,7 @@
 
 use gpui::{
     App, AppContext as _, Bounds, Context, Entity, IntoElement, ParentElement, Render, Styled, Subscription,
-    TaskExt as _, Window, WindowBounds, WindowOptions, div, prelude::*, px, size,
+    TaskExt as _, Window, WindowBounds, WindowOptions, div, px, size,
 };
 use gpui_component::{ActiveTheme as _, Root, Theme, ThemeMode};
 
@@ -106,6 +106,21 @@ impl MuseApp {
             }
         })
         .detach();
+
+        // Leave an active call before the window goes away so others do not
+        // keep seeing a stale call membership.
+        window.on_window_should_close(cx, |_, cx| {
+            let call = super::state(cx).call.clone();
+            if call.is_active() {
+                let _ = std::thread::spawn(move || {
+                    runtime::handle().block_on(async move {
+                        let _ = tokio::time::timeout(std::time::Duration::from_secs(3), call.leave()).await;
+                    })
+                })
+                .join();
+            }
+            true
+        });
 
         // Try to restore a saved session from the OS credential store.
         let tx = events_tx.clone();

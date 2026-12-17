@@ -10,7 +10,7 @@ pub mod widgets;
 
 use std::sync::Arc;
 
-use gpui::{App, AppContext as _, Entity, Global, Image};
+use gpui::{App, Entity, Global, Image};
 use matrix_sdk::ruma::OwnedMxcUri;
 
 use crate::call::CallManager;

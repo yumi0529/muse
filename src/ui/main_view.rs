@@ -34,7 +34,7 @@ actions!(muse, [FocusSearch, CloseOverlay]);
 
 pub fn bind_keys(cx: &mut App) {
     cx.bind_keys([
-        KeyBinding::new("secondary-k", FocusSearch, None),
+        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-k" } else { "ctrl-k" }, FocusSearch, None),
         KeyBinding::new("escape", CloseOverlay, Some("MainView")),
     ]);
 }
