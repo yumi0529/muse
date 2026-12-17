@@ -13,7 +13,7 @@ use matrix_sdk::{
     },
     ruma::{
         OwnedUserId, UserId,
-        api::client::uiaa::{AuthData, Password, UserIdentifier},
+        api::client::uiaa::{AuthData, MatrixUserIdentifier, Password, UserIdentifier},
         events::{
             key::verification::request::ToDeviceKeyVerificationRequestEvent,
             room::message::{MessageType, OriginalSyncRoomMessageEvent},
@@ -315,9 +315,12 @@ impl MatrixService {
             use matrix_sdk::encryption::CrossSigningResetAuthType;
             match handle.auth_type() {
                 CrossSigningResetAuthType::Uiaa(uiaa) => {
-                    let mut pw = Password::new(UserIdentifier::UserIdOrLocalpart(user_id.to_string()), password.to_string());
-                    pw.session = uiaa.session.clone();
-                    handle.reset(Some(AuthData::Password(pw))).await?;
+                    let mut pw = Password::new(
+                        UserIdentifier::Matrix(MatrixUserIdentifier::new(user_id.to_string())),
+                        password.to_string(),
+                    );
+                    pw.session = Some(uiaa.session().to_owned());
+                    handle.reset(AuthData::Password(pw)).await?;
                 }
                 CrossSigningResetAuthType::OAuth(info) => {
                     return Err(anyhow!(

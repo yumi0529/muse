@@ -1,3 +1,12 @@
 # Keep multi-gigabyte build output out of the OneDrive-synced folder.
+# (Machine-local setting; remove or change when building elsewhere.)
 [build]
 target-dir = "C:/Users/Yoush/muse-target"
+
+# LiveKit's prebuilt libwebrtc is built against the static MSVC runtime, so
+# the whole binary must use it too (otherwise LNK2005 between msvcprt/libcpmt).
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

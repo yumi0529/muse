@@ -343,7 +343,7 @@ impl CallView {
 }
 
 fn control(id: &'static str, icon_name: &'static str, tooltip: &'static str, active: bool) -> Button {
-    let b = Button::new(id).icon(icon(icon_name)).tooltip(tooltip).large().rounded_full();
+    let b = Button::new(id).icon(icon(icon_name)).tooltip(tooltip).large().rounded(px(999.));
     if active { b.primary() } else { b.outline() }
 }
 

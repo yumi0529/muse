@@ -13,7 +13,7 @@ use gpui::{
 use gpui_component::{
     ActiveTheme as _, Sizable as _, WindowExt as _,
     button::{Button, ButtonVariants as _},
-    input::{Input, InputEvent, InputState},
+    input::{InputEvent, Textarea, TextareaState},
     notification::Notification,
 };
 use matrix_sdk::ruma::OwnedRoomId;
@@ -51,7 +51,7 @@ pub struct RoomView {
     raw: Vec<TimelineEntry>,
     entries: Vec<TimelineEntry>,
     list: ListState,
-    composer: Entity<InputState>,
+    composer: Entity<TextareaState>,
     reply_to: Option<MessageItem>,
     editing: Option<MessageItem>,
     hovered: Option<String>,
@@ -90,7 +90,7 @@ impl RoomView {
             raw: Vec::new(),
             entries: Vec::new(),
             list: list_state,
-            composer: cx.new(|cx| InputState::new(window, cx)),
+            composer: cx.new(|cx| TextareaState::new(window, cx)),
             reply_to: None,
             editing: None,
             hovered: None,
@@ -144,9 +144,8 @@ impl RoomView {
         let ctrl_enter = super::settings(cx).ctrl_enter_to_send;
         let previous = self.composer.read(cx).value().to_string();
         self.composer = cx.new(|cx| {
-            InputState::new(window, cx)
+            TextareaState::new(window, cx)
                 .auto_grow(1, 8)
-                .soft_wrap(true)
                 .submit_on_enter(!ctrl_enter)
                 .placeholder(t("メッセージを送信…", "Send a message…"))
                 .default_value(previous)
@@ -950,7 +949,7 @@ impl RoomView {
                 .border_1()
                 .border_color(theme.border)
                 .bg(theme.background)
-                .child(div().flex_1().min_w_0().child(Input::new(&self.composer).appearance(false)))
+                .child(div().flex_1().min_w_0().child(Textarea::new(&self.composer).appearance(false)))
                 .child(
                     icon_button("attach", "paperclip", t("ファイルを添付", "Attach file"))
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.attach(window, cx))),

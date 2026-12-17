@@ -6,7 +6,7 @@ use matrix_sdk::{
     notification_settings::RoomNotificationMode,
     ruma::{
         OwnedDeviceId, OwnedUserId, UserId,
-        api::client::uiaa::{AuthData, Password, UserIdentifier},
+        api::client::uiaa::{AuthData, MatrixUserIdentifier, Password, UserIdentifier},
         events::ignored_user_list::IgnoredUserListEventContent,
     },
 };
@@ -104,7 +104,10 @@ impl MatrixService {
             let Some(info) = err.as_uiaa_response() else {
                 return Err(err.into());
             };
-            let mut pw = Password::new(UserIdentifier::UserIdOrLocalpart(user_id.to_string()), password.to_string());
+            let mut pw = Password::new(
+                    UserIdentifier::Matrix(MatrixUserIdentifier::new(user_id.to_string())),
+                    password.to_string(),
+                );
             pw.session = info.session.clone();
             self.client.delete_devices(&ids, Some(AuthData::Password(pw))).await?;
         }

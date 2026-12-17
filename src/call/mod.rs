@@ -175,7 +175,7 @@ impl CallManager {
         // Media E2EE: per-participant keys (SFrame via LiveKit's key provider).
         let mut opts = KeyProviderOptions::default();
         opts.ratchet_salt = b"LKFrameEncryptionKey".to_vec();
-        opts.key_ring_size = 16;
+        opts.key_ring_size = 256;
         let key_provider = KeyProvider::new(opts);
         let own_identity = ParticipantIdentity(rtc::livekit_identity(&user, device.as_str()));
         let key = rtc::new_media_key();
@@ -214,7 +214,7 @@ impl CallManager {
                 echo_cancellation: prefs.echo_cancellation,
                 noise_suppression: prefs.noise_suppression,
                 auto_gain_control: true,
-                prefer_hardware_processing: true,
+                ..Default::default()
             });
             let track = LocalAudioTrack::create_audio_track("microphone", audio.rtc_source());
             let mut publish = TrackPublishOptions::default();
@@ -316,7 +316,7 @@ impl CallManager {
 
         if left {
             // Someone left: rotate so they cannot decrypt what follows.
-            active.key_index = (active.key_index + 1) % 16;
+            active.key_index = (active.key_index + 1) % 256;
             active.key = rtc::new_media_key();
             let all: Vec<_> = members.iter().cloned().collect();
             let client = active.service.client.clone();

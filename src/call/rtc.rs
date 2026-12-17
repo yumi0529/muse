@@ -282,7 +282,7 @@ pub async fn send_key(
     let refs: Vec<&matrix_sdk::encryption::identities::Device> = devices.iter().collect();
     let raw = Raw::new(&content)?.cast_unchecked();
     let failures = enc
-        .encrypt_and_send_raw_to_device(refs, KEY_EVENT_TYPE, raw, matrix_sdk::crypto::CollectStrategy::IdentityBasedStrategy)
+        .encrypt_and_send_raw_to_device(refs, KEY_EVENT_TYPE, raw, matrix_sdk_base::crypto::CollectStrategy::IdentityBasedStrategy)
         .await?;
     if !failures.is_empty() {
         tracing::warn!("media key could not be delivered to {} device(s)", failures.len());

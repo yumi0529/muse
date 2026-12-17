@@ -13,9 +13,8 @@ use matrix_sdk::ruma::{
     },
 };
 use matrix_sdk::room::edit::EditedContent;
-use matrix_sdk::attachment::AttachmentConfig;
 use matrix_sdk_ui::timeline::{
-    AttachmentSource, EventTimelineItem, MsgLikeKind, RoomExt as _, Timeline, TimelineDetails,
+    AttachmentConfig, AttachmentSource, EventTimelineItem, MsgLikeKind, RoomExt as _, Timeline, TimelineDetails,
     TimelineEventItemId, TimelineEventShieldState, TimelineItem, TimelineItemContent,
     TimelineItemKind, VirtualTimelineItem, MembershipChange, EventSendState,
 };
@@ -136,7 +135,7 @@ impl TimelineHandle {
 
     pub async fn send_file(&self, path: std::path::PathBuf) -> Result<()> {
         let mime = mime_guess::from_path(&path).first_or_octet_stream();
-        let config = AttachmentConfig::new();
+        let config = AttachmentConfig::default();
         self.timeline
             .send_attachment(AttachmentSource::File(path), mime, config)
             .await?;
@@ -146,7 +145,7 @@ impl TimelineHandle {
     pub async fn send_bytes(&self, bytes: Vec<u8>, filename: String) -> Result<()> {
         let mime = mime_guess::from_path(&filename).first_or_octet_stream();
         self.timeline
-            .send_attachment(AttachmentSource::Data { bytes, filename }, mime, AttachmentConfig::new())
+            .send_attachment(AttachmentSource::Data { bytes, filename }, mime, AttachmentConfig::default())
             .await?;
         Ok(())
     }
@@ -238,7 +237,6 @@ fn map_items(service: &MatrixService, items: &[Arc<TimelineItem>], own: Option<&
                 }
                 VirtualTimelineItem::ReadMarker => out.push(TimelineEntry::ReadMarker { unique_id }),
                 VirtualTimelineItem::TimelineStart => out.push(TimelineEntry::TimelineStart { unique_id }),
-                _ => {}
             },
             TimelineItemKind::Event(ev) => {
                 if let Some(entry) = map_event(service, unique_id, ev, own) {
@@ -295,7 +293,9 @@ fn map_event(
                     vec![],
                 ),
                 MsgLikeKind::Poll(p) => (
-                    MessageBody::Poll { question: p.fallback_text().lines().next().unwrap_or_default().to_owned() },
+                    MessageBody::Poll {
+                        question: p.fallback_text().unwrap_or_default().lines().next().unwrap_or_default().to_owned(),
+                    },
                     reply_to,
                     false,
                     vec![],

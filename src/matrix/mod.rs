@@ -27,7 +27,7 @@ use matrix_sdk::{
         OwnedRoomId, OwnedUserId, UserId,
         api::client::{
             filter::FilterDefinition,
-            uiaa::{AuthData, Password, UserIdentifier},
+            uiaa::{AuthData, MatrixUserIdentifier, Password, UserIdentifier},
         },
         events::{
             AnySyncMessageLikeEvent, AnySyncTimelineEvent, SyncMessageLikeEvent,
@@ -38,7 +38,7 @@ use matrix_sdk::{
     store::RoomLoadSettings,
     SessionMeta, SessionTokens,
 };
-use matrix_sdk::crypto::CollectStrategy;
+use matrix_sdk_base::crypto::CollectStrategy;
 use tokio::sync::Mutex;
 
 use crate::paths;
@@ -188,11 +188,13 @@ impl MatrixService {
             if let Err(err) = enc.bootstrap_cross_signing_if_needed(None).await {
                 if let Some(uiaa) = err.as_uiaa_response() {
                     let mut pw = Password::new(
-                        UserIdentifier::UserIdOrLocalpart(response.user_id.to_string()),
+                        UserIdentifier::Matrix(MatrixUserIdentifier::new(response.user_id.to_string())),
                         password.to_string(),
                     );
                     pw.session = uiaa.session.clone();
-                    if let Err(err) = enc.bootstrap_cross_signing(Some(AuthData::Password(pw))).await {
+                    // Still the "if needed" variant: it re-checks the server and
+                    // never replaces an existing cross-signing identity.
+                    if let Err(err) = enc.bootstrap_cross_signing_if_needed(Some(AuthData::Password(pw))).await {
                         tracing::warn!("cross-signing bootstrap failed: {err}");
                     }
                 } else {
@@ -296,8 +298,8 @@ impl MatrixService {
                             }
                             Err(err) => {
                                 if let Some(kind) = err.client_api_error_kind() {
-                                    use matrix_sdk::ruma::api::client::error::ErrorKind;
-                                    if matches!(kind, ErrorKind::UnknownToken { .. }) {
+                                    use matrix_sdk::ruma::api::error::ErrorKind;
+                                    if matches!(kind, ErrorKind::UnknownToken(_)) {
                                         me.emit(MatrixEvent::SessionInvalidated(
                                             "このセッションは無効になりました".into(),
                                         ));
@@ -416,7 +418,10 @@ impl MatrixService {
         for (room_id, notifications) in &response.notifications {
             let Some(room) = self.client.get_room(room_id) else { continue };
             for n in notifications {
-                let Ok(ev) = n.event.raw().deserialize_as::<AnySyncTimelineEvent>() else { continue };
+                let matrix_sdk::deserialized_responses::RawAnySyncOrStrippedTimelineEvent::Sync(raw) = &n.event else {
+                    continue;
+                };
+                let Ok(ev) = raw.deserialize() else { continue };
                 if Some(ev.sender()) == own.as_deref() {
                     continue;
                 }
@@ -454,8 +459,9 @@ impl MatrixService {
 
     /// Fill room previews from the encrypted local event cache.
     async fn backfill_previews(&self) {
+        let Some(event_cache) = self.client.event_cache() else { return };
         for room in self.client.joined_rooms() {
-            let Ok((cache, _drop)) = room.event_cache().await else { continue };
+            let Ok((cache, _drop)) = event_cache.room(room.room_id()).await else { continue };
             let Ok(events) = cache.events().await else { continue };
             for event in events.iter().rev() {
                 let Ok(ev) = event.raw().deserialize() else { continue };

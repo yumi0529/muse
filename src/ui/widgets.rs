@@ -58,7 +58,7 @@ pub fn avatar(name: &str, seed: &str, image: Option<Arc<Image>>, size: Pixels) -
     }
 }
 
-pub fn section_title(text: impl Into<SharedString>, cx: &App) -> impl IntoElement {
+pub fn section_title(text: impl Into<SharedString>, cx: &App) -> AnyElement {
     div()
         .pt_4()
         .pb_2()
@@ -66,10 +66,11 @@ pub fn section_title(text: impl Into<SharedString>, cx: &App) -> impl IntoElemen
         .font_weight(gpui::FontWeight::SEMIBOLD)
         .text_color(cx.theme().muted_foreground)
         .child(text.into())
+        .into_any_element()
 }
 
 /// A row with a label, an optional description and a control on the right.
-pub fn setting_row(label: impl Into<SharedString>, description: impl Into<SharedString>, control: impl IntoElement, cx: &App) -> impl IntoElement {
+pub fn setting_row(label: impl Into<SharedString>, description: impl Into<SharedString>, control: impl IntoElement, cx: &App) -> AnyElement {
     let description: SharedString = description.into();
     div()
         .flex()
@@ -90,6 +91,7 @@ pub fn setting_row(label: impl Into<SharedString>, description: impl Into<Shared
                 }),
         )
         .child(control)
+        .into_any_element()
 }
 
 pub fn toggle(
@@ -158,7 +160,7 @@ pub fn human_size(bytes: u64) -> String {
 }
 
 /// Simple modal overlay with a centred card.
-pub fn modal(id: &'static str, width: Pixels, content: impl IntoElement, on_backdrop: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, cx: &App) -> impl IntoElement {
+pub fn modal(id: &'static str, width: Pixels, content: impl IntoElement, on_backdrop: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, cx: &App) -> AnyElement {
     div()
         .id(id)
         .absolute()
@@ -184,6 +186,7 @@ pub fn modal(id: &'static str, width: Pixels, content: impl IntoElement, on_back
                 .on_click(|_, _, cx| cx.stop_propagation())
                 .child(content),
         )
+        .into_any_element()
 }
 
 #[allow(dead_code)]

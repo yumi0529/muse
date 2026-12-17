@@ -3,7 +3,7 @@
 
 use gpui::{App, Context, Entity, EventEmitter, IntoElement, ParentElement, Render, Styled, Window, div, prelude::*, px};
 use gpui_component::{
-    ActiveTheme as _,
+    ActiveTheme as _, Disableable as _,
     button::{Button, ButtonVariants as _},
     input::{Input, InputEvent, InputState},
 };

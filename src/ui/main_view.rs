@@ -7,7 +7,7 @@ use gpui::{
     SharedString, Styled, Subscription, WeakEntity, Window, actions, div, prelude::*, px,
 };
 use gpui_component::{
-    ActiveTheme as _, Disableable as _, Sizable as _, WindowExt as _,
+    ActiveTheme as _, Selectable as _, Sizable as _, WindowExt as _,
     button::{Button, ButtonVariants as _},
     input::{Input, InputState},
     notification::Notification,
@@ -683,7 +683,7 @@ impl MainView {
             RoomFilter::Rooms => "f-rooms",
             RoomFilter::Mentions => "f-mentions",
         };
-        let b = Button::new(id).label(label).xsmall().rounded_full();
+        let b = Button::new(id).label(label).xsmall().rounded(px(999.));
         let b = if active { b.primary() } else { b.outline() };
         b.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             this.filter = if this.filter == Some(filter) { None } else { Some(filter) };
@@ -1363,7 +1363,8 @@ impl MainView {
             }
             Overlay::Verification(update) => {
                 let update = update.clone();
-                modal("verify-modal", px(480.), self.render_verification(&update, cx), close, cx).into_any_element()
+                let body = self.render_verification(&update, cx).into_any_element();
+                modal("verify-modal", px(480.), body, close, cx).into_any_element()
             }
         })
     }

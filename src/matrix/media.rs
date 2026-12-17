@@ -68,14 +68,9 @@ impl MatrixService {
             .get_media_preview(&url, None)
             .await
             .map_err(|e| anyhow!("{e}"))?;
-        let get = |key: &str| -> Option<String> {
-            preview
-                .data
-                .as_ref()
-                .and_then(|d| d.get(key))
-                .and_then(|v| v.as_str())
-                .map(|s| s.to_owned())
-        };
+        let data: serde_json::Map<String, serde_json::Value> =
+            preview.and_then(|raw| serde_json::from_str(raw.get()).ok()).unwrap_or_default();
+        let get = |key: &str| -> Option<String> { data.get(key).and_then(|v| v.as_str()).map(|s| s.to_owned()) };
         Ok(LinkPreview {
             url,
             title: get("og:title"),
