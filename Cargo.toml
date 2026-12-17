@@ -2,7 +2,7 @@
 name = "muse"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.96"
+rust-version = "1.100"
 description = "Muse - a desktop Matrix client built with GPUI and matrix-rust-sdk"
 license = "Apache-2.0"
 publish = false
@@ -10,7 +10,9 @@ publish = false
 [dependencies]
 # UI
 gpui = "=0.3.0"
-gpui_platform = "=0.3.0"
+# gpui_platform turns off gpui_platform_linux's display backends by default;
+# without them a Linux build starts headless and never shows a window.
+gpui_platform = { version = "=0.3.0", features = ["x11", "wayland"] }
 gpui-component = "1.0.0"
 gpui-kit-assets = { version = "1.0.0", features = ["bundled"] }
 

@@ -9,10 +9,20 @@ UI は GPUI + gpui-component、プロトコルは matrix-rust-sdk、通話は Ma
 cargo build --release
 ```
 
-必要なもの: Rust 1.96 以上、C/C++ ツールチェーン（Windows は VS Build Tools の C++、macOS は Xcode CLT、Linux は clang）、CMake。
+必要なもの: Rust 1.100 以上（1.97 では gpui-macros がビルドできません）、C/C++ ツールチェーン（Windows は VS Build Tools の C++、macOS は Xcode CLT、Linux は clang）、CMake。
 LiveKit (libwebrtc) のビルド済みバイナリはビルド時にダウンロードされます。
 
-Linux では追加で: `libxcb`, `libxkbcommon`, `libdbus-1`, `libsecret`（Secret Service）、`libasound2`、`libpulse`、`libv4l` など。
+Linux では追加で:
+
+- **clang 21 以上**（LiveKit の libwebrtc 同梱 libc++ の要件。Ubuntu 24.04 標準の clang 18 では不可）。`CC` / `CXX` で指定します。
+  例: `CC=clang-21 CXX=clang++-21 cargo build --release`
+- Ubuntu/Debian のパッケージ例:
+  `build-essential cmake pkg-config libssl-dev libglib2.0-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev libx11-dev libx11-xcb-dev libxcb1-dev libxtst-dev libdbus-1-dev libasound2-dev libpulse-dev libfontconfig1-dev libfreetype-dev libudev-dev libv4l-dev libgbm-dev libgtk-3-dev libxdo-dev`
+- 実行時: Secret Service（GNOME Keyring / KWallet など）が動いていること。無い場合はログインを拒否します（平文保存はしません）。
+
+## CI
+
+`.github/workflows/build.yml` が Windows / Linux / macOS でテストとリリースビルドを行い、実行ファイルを Artifacts（`muse-Windows` など）としてアップロードします。
 
 ## 構成
 

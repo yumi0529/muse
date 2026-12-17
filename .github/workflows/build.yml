@@ -1,0 +1,60 @@
+name: build
+
+on:
+  push:
+    branches: ["main", "main-*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            exe: muse.exe
+          - os: ubuntu-24.04
+            exe: muse
+          - os: macos-latest
+            exe: muse
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake clang pkg-config libssl-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev \
+            libx11-dev libx11-xcb-dev libxcb1-dev libxtst-dev libdbus-1-dev \
+            libasound2-dev libpulse-dev libfontconfig1-dev libfreetype-dev \
+            libudev-dev libv4l-dev libgbm-dev libgtk-3-dev libxdo-dev
+          # webrtc-sys compiles against libwebrtc's hermetic libc++, which needs clang >= 21.
+          wget -q https://apt.llvm.org/llvm.sh
+          sudo bash llvm.sh 21
+          echo "CC=clang-21" >> "$GITHUB_ENV"
+          echo "CXX=clang++-21" >> "$GITHUB_ENV"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        run: cargo test --release
+
+      - name: Build
+        run: cargo build --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muse-${{ runner.os }}
+          path: target/release/${{ matrix.exe }}
+          if-no-files-found: error
