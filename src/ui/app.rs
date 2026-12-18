@@ -45,8 +45,30 @@ pub fn apply_theme(window: &mut Window, cx: &mut App) {
         ThemeChoice::Light => Theme::change(ThemeMode::Light, Some(window), cx),
         ThemeChoice::System => Theme::sync_system_appearance(Some(window), cx),
     }
-    Theme::global_mut(cx).font_size = px(settings.font_size);
+    let theme = Theme::global_mut(cx);
+    theme.font_size = px(settings.font_size);
+    if let Some(family) = linux_ui_font(cx) {
+        Theme::global_mut(cx).font_family = family;
+    }
     window.refresh();
+}
+
+/// On Linux `.SystemUIFont` maps to a family most desktops do not ship, and the
+/// fallback it lands on has no bold face, so `<b>`/`<strong>` render as regular.
+/// Name an installed sans-serif family instead. Other platforms keep the system font.
+fn linux_ui_font(cx: &App) -> Option<gpui::SharedString> {
+    if !cfg!(any(target_os = "linux", target_os = "freebsd")) {
+        return None;
+    }
+    let installed = cx.text_system().all_font_names();
+    const CANDIDATES: &[&str] = &[
+        "Noto Sans", "Noto Sans CJK JP", "Cantarell", "Ubuntu", "Inter", "Open Sans",
+        "DejaVu Sans", "Liberation Sans", "FreeSans",
+    ];
+    CANDIDATES
+        .iter()
+        .find(|c| installed.iter().any(|f| f == *c))
+        .map(|c| gpui::SharedString::from(*c))
 }
 
 enum Screen {
@@ -243,7 +265,7 @@ impl Render for MuseApp {
         };
         div()
             .size_full()
-            .font_family(".SystemUIFont")
+            .font_family(cx.theme().font_family.clone())
             .text_size(cx.theme().font_size)
             .child(body)
     }

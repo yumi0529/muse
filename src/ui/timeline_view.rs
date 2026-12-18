@@ -1103,7 +1103,7 @@ fn render_blocks(uid: &str, blocks: &[Block], cx: &App) -> AnyElement {
                 .p_2()
                 .rounded_md()
                 .bg(theme.muted)
-                .font_family("monospace")
+                .font_family(cx.theme().mono_font_family.clone())
                 .text_sm()
                 .child(code.clone())
                 .into_any_element(),

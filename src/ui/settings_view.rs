@@ -864,7 +864,7 @@ impl SettingsView {
                         "リカバリーキー（この画面を閉じると二度と表示されません。安全な場所に保管してください）",
                         "Recovery key (shown only once — store it somewhere safe)",
                     )))
-                    .child(div().font_family("monospace").text_lg().child(k.clone()))
+                    .child(div().font_family(cx.theme().mono_font_family.clone()).text_lg().child(k.clone()))
                     .child(
                         div()
                             .flex()
